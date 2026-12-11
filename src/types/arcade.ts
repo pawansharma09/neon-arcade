@@ -1,4 +1,14 @@
-export type GameId = 'connect4' | 'tictactoe' | 'memory' | 'quickdraw';
+export type GameId =
+  | 'connect4'
+  | 'tictactoe'
+  | 'memory'
+  | 'quickdraw'
+  | 'sudoku'
+  | 'mathduel'
+  | 'crossmath'
+  | 'snac';
+
+export type GameCategory = 'all' | 'brain' | 'duels' | 'chill';
 export type PlayMode = 'solo' | 'local' | 'online';
 export type PlayerId = 'p1' | 'p2';
 
@@ -23,8 +33,13 @@ export interface GameMeta {
   title: string;
   tagline: string;
   description: string;
-  accent: 'cyan' | 'magenta' | 'lime' | 'amber';
+  category: Exclude<GameCategory, 'all'>;
+  categoryTag: string;
+  accent: 'cyan' | 'magenta' | 'lime' | 'amber' | 'violet' | 'emerald' | 'sky' | 'teal';
   playersLabel: string;
+  supportsSolo: boolean;
+  supportsLocal: boolean;
+  supportsOnline: boolean;
 }
 
 export interface GameSnapshot {
@@ -68,4 +83,11 @@ export interface OnlineMatchProps {
   onGameComplete: (winner: PlayerId | 'draw') => void;
   onSnapshotChange: (snapshot: GameSnapshot) => void;
   onRequestRematch: () => void;
+  onRecordPersonalBest?: (
+    game: GameId,
+    value: number,
+    label: string,
+    higherIsBetter: boolean
+  ) => void;
+  onRecordProgressOnly?: () => void;
 }

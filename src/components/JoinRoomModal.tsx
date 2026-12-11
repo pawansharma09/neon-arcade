@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowRight, PlusCircle, Wifi, X } from 'lucide-react';
+import { ArrowRight, PlusCircle, Users, X } from 'lucide-react';
 import { GameId } from '../types/arcade';
 import { GAMES } from '../data/games';
 import { sound } from '../lib/sound';
@@ -37,13 +37,15 @@ export const JoinRoomModal: React.FC<JoinRoomModalProps> = ({
 
   if (!open) return null;
 
+  const onlineGames = GAMES.filter((g) => g.supportsOnline);
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
       <div className="w-full max-w-md rounded-3xl bg-arcade-surface border border-cyan-500/30 p-5 sm:p-6 shadow-2xl">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
-            <Wifi className="w-5 h-5 text-cyan-400" />
-            <h2 className="text-lg font-bold">Online P2P Room</h2>
+            <Users className="w-5 h-5 text-cyan-400" />
+            <h2 className="text-lg font-bold">Play with Friends</h2>
           </div>
           <button
             type="button"
@@ -57,7 +59,7 @@ export const JoinRoomModal: React.FC<JoinRoomModalProps> = ({
         <div className="space-y-4">
           <div>
             <label className="block text-xs font-medium text-slate-400 mb-1.5">
-              Your Arcade Nickname
+              Your Display Name
             </label>
             <input
               type="text"
@@ -69,9 +71,9 @@ export const JoinRoomModal: React.FC<JoinRoomModalProps> = ({
             />
           </div>
 
-          {/* Create Room */}
+          {/* Create Private Room */}
           <div className="p-4 rounded-2xl bg-[#080c1c] border border-slate-800 space-y-3">
-            <div className="text-sm font-semibold text-white">Create a New Room</div>
+            <div className="text-sm font-semibold text-white">Create Private Room</div>
             <div>
               <label className="block text-[11px] text-slate-400 mb-1">Starting Game</label>
               <select
@@ -80,7 +82,7 @@ export const JoinRoomModal: React.FC<JoinRoomModalProps> = ({
                 className="w-full px-3 py-2 rounded-xl bg-arcade-surface border border-slate-700 text-xs sm:text-sm text-slate-200 focus:outline-none focus:border-cyan-400"
               >
                 <option value="">Choose in Room Lobby</option>
-                {GAMES.map((g) => (
+                {onlineGames.map((g) => (
                   <option key={g.id} value={g.id}>
                     {g.title}
                   </option>
@@ -96,17 +98,17 @@ export const JoinRoomModal: React.FC<JoinRoomModalProps> = ({
               }}
               className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 hover:opacity-95 text-slate-950 font-bold text-sm transition"
             >
-              <PlusCircle className="w-4 h-4" /> Create Room & Get Code
+              <PlusCircle className="w-4 h-4" /> Create Room &amp; Get Invite Code
             </button>
           </div>
 
           <div className="flex items-center gap-3 text-xs text-slate-500">
             <div className="h-px flex-1 bg-slate-800" />
-            <span>OR JOIN FRIEND</span>
+            <span>OR JOIN A FRIEND</span>
             <div className="h-px flex-1 bg-slate-800" />
           </div>
 
-          {/* Join Room */}
+          {/* Join Private Room */}
           <form
             onSubmit={(e) => {
               e.preventDefault();

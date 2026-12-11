@@ -43,6 +43,7 @@ export const QuickDrawGame: React.FC<OnlineMatchProps> = ({
   onGameComplete,
   onSnapshotChange,
   onRequestRematch,
+  onRecordPersonalBest,
 }) => {
   const [round, setRound] = useState(1);
   const [phase, setPhase] = useState<Phase>('ready');
@@ -144,6 +145,11 @@ export const QuickDrawGame: React.FC<OnlineMatchProps> = ({
       setRoundWins(nextWins);
       setHistory((prev) => [...prev, record]);
 
+      const myMs = mode === 'online' && localPlayer === 'p2' ? p2Ms : p1Ms;
+      if (myMs !== null && myMs > 0 && myMs < 4000 && mode !== 'local') {
+        onRecordPersonalBest?.('quickdraw', myMs, `${myMs}ms`, false);
+      }
+
       const someoneReachedTarget = nextWins.p1 >= WIN_TARGET || nextWins.p2 >= WIN_TARGET;
       const reachedMaxRounds = currentRound >= MAX_ROUNDS;
 
@@ -176,7 +182,7 @@ export const QuickDrawGame: React.FC<OnlineMatchProps> = ({
         }
       }
     },
-    [clearTimers, roundWins, mode, localPlayer, onGameComplete]
+    [clearTimers, roundWins, mode, localPlayer, onGameComplete, onRecordPersonalBest]
   );
 
   // Check if both submissions are ready to resolve

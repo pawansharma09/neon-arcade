@@ -325,7 +325,7 @@ export function useMultiplayer(initialLocalName: string) {
           ...prev,
           status: 'disconnected',
           latencyMs: null,
-          errorMessage: 'Peer data channel encountered a network hiccup.',
+          errorMessage: 'Room connection dropped briefly. You can rejoin with the room code.',
         }));
       });
     },
@@ -399,7 +399,7 @@ export function useMultiplayer(initialLocalName: string) {
             errorMessage:
               errType === 'unavailable-id'
                 ? 'That room code is already active. Please try again.'
-                : `WebRTC connection error: ${err.message || 'Unable to open room.'}`,
+                : `Unable to open private room: ${err.message || 'Please try again.'}`,
           }));
         });
       };
@@ -489,7 +489,7 @@ export function useMultiplayer(initialLocalName: string) {
         setState((prev) => ({
           ...prev,
           status: 'error',
-          errorMessage: `Could not connect: ${err.message || 'Network or firewall blocked P2P.'}`,
+          errorMessage: `Could not connect: ${err.message || 'Please check your internet connection.'}`,
         }));
       });
     },

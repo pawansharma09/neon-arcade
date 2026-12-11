@@ -1,40 +1,39 @@
 import React, { useState } from 'react';
-import { Gamepad2, User, Volume2, VolumeX, Wifi } from 'lucide-react';
+import { BarChart3, Flame, Gamepad2, Users, Volume2, VolumeX } from 'lucide-react';
 import { ConnectionStatus } from '../types/arcade';
+import { AvatarId } from '../lib/playerStats';
+import { AvatarIcon, AVATARS } from './AvatarIcon';
 import { sound } from '../lib/sound';
 
 interface NavbarProps {
   playerName: string;
-  onChangeName: (name: string) => void;
+  avatar: AvatarId;
+  dailyStreak: number;
   roomCode: string;
   connectionStatus: ConnectionStatus;
   onReturnLobby: () => void;
   onOpenOnlineModal: () => void;
+  onOpenStats: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
   playerName,
-  onChangeName,
+  avatar,
+  dailyStreak,
   roomCode,
   connectionStatus,
   onReturnLobby,
   onOpenOnlineModal,
+  onOpenStats,
 }) => {
   const [muted, setMuted] = useState<boolean>(() => sound.isMuted());
-  const [editingName, setEditingName] = useState(false);
-  const [draftName, setDraftName] = useState(playerName);
 
   const handleToggleMute = () => {
     const next = sound.toggleMute();
     setMuted(next);
   };
 
-  const commitName = () => {
-    const clean = draftName.trim() || 'Player 1';
-    setDraftName(clean);
-    onChangeName(clean);
-    setEditingName(false);
-  };
+  const avatarMeta = AVATARS.find((a) => a.id === avatar) ?? AVATARS[0];
 
   return (
     <header className="sticky top-0 z-30 border-b border-arcade-border/80 bg-[#070913]/85 backdrop-blur-xl">
@@ -48,58 +47,54 @@ export const Navbar: React.FC<NavbarProps> = ({
           }}
           className="flex items-center gap-2.5 group text-left"
         >
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 to-pink-500 p-[1px] shadow-neon-cyan">
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 via-sky-400 to-pink-500 p-[1px] shadow-neon-cyan">
             <div className="w-full h-full rounded-[11px] bg-[#070913] flex items-center justify-center">
               <Gamepad2 className="w-5 h-5 text-cyan-300 group-hover:scale-110 transition-transform" />
             </div>
           </div>
           <div>
-            <div className="font-bold tracking-wider text-sm sm:text-base bg-gradient-to-r from-cyan-300 via-white to-pink-400 bg-clip-text text-transparent">
-              NEON ARCADE
+            <div className="font-bold tracking-tight text-base sm:text-lg bg-gradient-to-r from-white via-cyan-200 to-pink-300 bg-clip-text text-transparent">
+              Pawan Arcade
             </div>
-            <div className="text-[10px] font-mono text-slate-400 hidden sm:block">
-              ZERO-BACKEND P2P • WEBRTC
+            <div className="text-[10px] tracking-wider uppercase text-slate-400 hidden sm:block">
+              Brain Games &amp; Live Duels
             </div>
           </div>
         </button>
 
         {/* Right Controls */}
-        <div className="flex items-center gap-2 sm:gap-3">
-          {/* Nickname Editor */}
-          {editingName ? (
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                commitName();
-              }}
-              className="flex items-center"
-            >
-              <input
-                type="text"
-                maxLength={16}
-                autoFocus
-                value={draftName}
-                onChange={(e) => setDraftName(e.target.value)}
-                onBlur={commitName}
-                className="w-28 sm:w-36 px-2.5 py-1 rounded-lg bg-arcade-surface border border-cyan-400/60 text-xs sm:text-sm text-white focus:outline-none"
-              />
-            </form>
-          ) : (
-            <button
-              type="button"
-              onClick={() => {
-                setDraftName(playerName);
-                setEditingName(true);
-              }}
-              title="Click to edit your nickname"
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-arcade-surface hover:bg-arcade-card border border-arcade-border text-xs sm:text-sm text-slate-200 transition"
-            >
-              <User className="w-3.5 h-3.5 text-cyan-400" />
-              <span className="max-w-[90px] sm:max-w-[130px] truncate">{playerName}</span>
-            </button>
-          )}
+        <div className="flex items-center gap-2 sm:gap-2.5">
+          {/* Daily Streak Pill */}
+          <button
+            type="button"
+            onClick={() => {
+              sound.playClick();
+              onOpenStats();
+            }}
+            title="Daily streak & player stats"
+            className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-400/30 text-amber-200 text-xs font-mono font-bold transition"
+          >
+            <Flame className="w-3.5 h-3.5 text-amber-400" />
+            {dailyStreak}d
+          </button>
 
-          {/* Online Room Pill when idle */}
+          {/* Player Profile & Stats Button */}
+          <button
+            type="button"
+            onClick={() => {
+              sound.playClick();
+              onOpenStats();
+            }}
+            className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-arcade-surface hover:bg-arcade-card border border-arcade-border text-xs sm:text-sm text-slate-200 transition"
+          >
+            <span className={`w-6 h-6 rounded-lg border flex items-center justify-center ${avatarMeta.bg}`}>
+              <AvatarIcon avatar={avatar} className="w-3.5 h-3.5" />
+            </span>
+            <span className="max-w-[85px] sm:max-w-[120px] truncate font-medium">{playerName}</span>
+            <BarChart3 className="w-3.5 h-3.5 text-slate-400 hidden sm:block" />
+          </button>
+
+          {/* Play with Friends Pill when idle */}
           {connectionStatus === 'idle' && (
             <button
               type="button"
@@ -107,16 +102,16 @@ export const Navbar: React.FC<NavbarProps> = ({
                 sound.playClick();
                 onOpenOnlineModal();
               }}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-200 text-xs sm:text-sm font-medium transition"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-200 text-xs sm:text-sm font-semibold transition"
             >
-              <Wifi className="w-3.5 h-3.5" />
-              <span className="hidden xs:inline">Online Room</span>
-              <span className="xs:hidden">P2P</span>
+              <Users className="w-3.5 h-3.5" />
+              <span className="hidden xs:inline">Play with Friends</span>
+              <span className="xs:hidden">Friends</span>
             </button>
           )}
 
           {roomCode && connectionStatus !== 'idle' && (
-            <span className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-arcade-surface border border-arcade-border font-mono text-xs text-cyan-300">
+            <span className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-arcade-surface border border-arcade-border font-mono text-xs text-cyan-300">
               <span
                 className={`w-2 h-2 rounded-full ${
                   connectionStatus === 'connected'
@@ -130,12 +125,12 @@ export const Navbar: React.FC<NavbarProps> = ({
             </span>
           )}
 
-          {/* Mute Toggle */}
+          {/* Sound Toggle */}
           <button
             type="button"
             onClick={handleToggleMute}
-            aria-label={muted ? 'Unmute arcade sounds' : 'Mute arcade sounds'}
-            title={muted ? 'Unmute SFX' : 'Mute SFX'}
+            aria-label={muted ? 'Unmute game audio' : 'Mute game audio'}
+            title={muted ? 'Unmute Audio' : 'Mute Audio'}
             className={`p-2 rounded-xl border transition ${
               muted
                 ? 'bg-arcade-surface border-arcade-border text-slate-500 hover:text-slate-300'

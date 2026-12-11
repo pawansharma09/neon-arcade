@@ -7,6 +7,7 @@ import { sound } from '../lib/sound';
 interface SwitchGameModalProps {
   open: boolean;
   currentGame: GameId | null;
+  onlineOnly?: boolean;
   onSelect: (game: GameId) => void;
   onClose: () => void;
 }
@@ -14,18 +15,21 @@ interface SwitchGameModalProps {
 export const SwitchGameModal: React.FC<SwitchGameModalProps> = ({
   open,
   currentGame,
+  onlineOnly = false,
   onSelect,
   onClose,
 }) => {
   if (!open) return null;
 
+  const list = onlineOnly ? GAMES.filter((g) => g.supportsOnline) : GAMES;
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
-      <div className="w-full max-w-lg rounded-3xl bg-arcade-surface border border-arcade-border p-5 sm:p-6 shadow-2xl">
+      <div className="w-full max-w-xl rounded-3xl bg-arcade-surface border border-arcade-border p-5 sm:p-6 shadow-2xl max-h-[88vh] overflow-y-auto">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
             <Zap className="w-5 h-5 text-cyan-400" />
-            <h2 className="text-lg font-bold">Switch Arcade Game</h2>
+            <h2 className="text-lg font-bold">Switch Game</h2>
           </div>
           <button
             type="button"
@@ -37,11 +41,11 @@ export const SwitchGameModal: React.FC<SwitchGameModalProps> = ({
         </div>
 
         <p className="text-xs sm:text-sm text-slate-400 mb-4">
-          Switch to any game instantly without leaving your room or losing your session scoreboard.
+          Jump straight into another title without leaving your session or resetting your score.
         </p>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {GAMES.map((g) => {
+          {list.map((g) => {
             const isActive = currentGame === g.id;
             return (
               <button
@@ -58,11 +62,15 @@ export const SwitchGameModal: React.FC<SwitchGameModalProps> = ({
                     : 'bg-[#090d1e] border-slate-800 hover:border-cyan-400/50 hover:bg-[#0f1630]'
                 }`}
               >
-                <div className="font-bold text-white flex items-center justify-between">
+                <div className="font-bold text-white flex items-center justify-between gap-2">
                   <span>{g.title}</span>
-                  {isActive && (
+                  {isActive ? (
                     <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-cyan-500/25 text-cyan-200">
-                      Active
+                      Playing
+                    </span>
+                  ) : (
+                    <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-slate-800 text-slate-400">
+                      {g.categoryTag}
                     </span>
                   )}
                 </div>

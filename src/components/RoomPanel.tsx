@@ -7,7 +7,7 @@ import {
   LogOut,
   RefreshCw,
   Repeat,
-  Wifi,
+  Users,
   WifiOff,
 } from 'lucide-react';
 import { ConnectionStatus, GameId } from '../types/arcade';
@@ -61,7 +61,7 @@ export const RoomPanel: React.FC<RoomPanelProps> = ({
         window.setTimeout(() => setCopiedLink(false), 1800);
       }
     } catch {
-      // Clipboard API fallback ignored
+      // Clipboard fallback ignored
     }
   };
 
@@ -72,8 +72,8 @@ export const RoomPanel: React.FC<RoomPanelProps> = ({
       case 'connected':
         return (
           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-lime-500/15 border border-lime-400/40 text-lime-300 text-xs font-medium">
-            <Wifi className="w-3.5 h-3.5" />
-            Connected {latencyMs !== null ? `• ${latencyMs}ms` : ''}
+            <Users className="w-3.5 h-3.5" />
+            Ready {latencyMs !== null ? `• ${latencyMs}ms` : ''}
           </span>
         );
       case 'waiting':
@@ -81,7 +81,7 @@ export const RoomPanel: React.FC<RoomPanelProps> = ({
         return (
           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 text-xs font-medium">
             <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping" />
-            Waiting for opponent
+            Waiting for friend
           </span>
         );
       case 'connecting':
@@ -89,14 +89,14 @@ export const RoomPanel: React.FC<RoomPanelProps> = ({
         return (
           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/40 text-cyan-200 text-xs font-medium">
             <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-            {status === 'reconnecting' ? 'Reconnecting...' : 'Connecting P2P...'}
+            {status === 'reconnecting' ? 'Rejoining...' : 'Joining room...'}
           </span>
         );
       default:
         return (
           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-500/15 border border-rose-500/40 text-rose-300 text-xs font-medium">
             <WifiOff className="w-3.5 h-3.5" />
-            {status === 'error' ? 'Connection Error' : 'Disconnected'}
+            {status === 'error' ? 'Room Unavailable' : 'Disconnected'}
           </span>
         );
     }
@@ -105,7 +105,7 @@ export const RoomPanel: React.FC<RoomPanelProps> = ({
   return (
     <div className="w-full rounded-2xl bg-arcade-surface/90 border border-arcade-border p-3.5 sm:p-4 flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        {/* Left: Room Code + Status */}
+        {/* Left: Private Room Code + Status */}
         <div className="flex flex-wrap items-center gap-2.5">
           <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#080c1c] border border-cyan-500/30">
             <span className="text-[11px] uppercase tracking-wider text-slate-400">Room</span>
@@ -174,23 +174,21 @@ export const RoomPanel: React.FC<RoomPanelProps> = ({
         </div>
       </div>
 
-      {/* Player Roster / Error Banner */}
+      {/* Player Roster */}
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400 pt-1 border-t border-slate-800/70">
         <div className="flex items-center gap-3">
           <span>
-            Host (P1): <strong className="text-cyan-300">{p1Name}</strong>
+            Player 1: <strong className="text-cyan-300">{p1Name}</strong>
           </span>
           <span className="text-slate-600">•</span>
           <span>
-            Guest (P2):{' '}
+            Player 2:{' '}
             <strong className={status === 'connected' ? 'text-pink-300' : 'text-slate-500'}>
               {p2Name}
             </strong>
           </span>
         </div>
-        <span className="font-mono text-[11px] text-slate-500">
-          Direct WebRTC DataChannel
-        </span>
+        <span className="text-[11px] text-slate-500">Private Room Session</span>
       </div>
 
       {errorMessage && (
